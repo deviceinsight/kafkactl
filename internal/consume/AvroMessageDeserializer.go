@@ -1,6 +1,9 @@
 package consume
 
 import (
+	"encoding/json"
+	"fmt"
+
 	"github.com/IBM/sarama"
 	"github.com/deviceinsight/kafkactl/v5/internal"
 	"github.com/deviceinsight/kafkactl/v5/internal/helpers/avro"
@@ -59,7 +62,12 @@ func (deserializer *AvroMessageDeserializer) deserialize(data []byte) (*Deserial
 
 	payload := deserializer.registry.ExtractPayload(data)
 
-	avroCodec, err := avro.CompileCodec(schema.Schema(), deserializer.jsonCodec)
+	resolvedSchemaString, err := deserializer.maybeResolveSchemaReferences(schema)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to resolve schema references")
+	}
+
+	avroCodec, err := avro.CompileCodec(resolvedSchemaString, deserializer.jsonCodec)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to initialize avro codec")
 	}
@@ -87,4 +95,59 @@ func (deserializer *AvroMessageDeserializer) DeserializeKey(consumerMsg *sarama.
 func (deserializer *AvroMessageDeserializer) DeserializeValue(consumerMsg *sarama.ConsumerMessage) (*DeserializedData, error) {
 	output.Debugf("deserialize value with AvroMessageDeserializer")
 	return deserializer.deserialize(consumerMsg.Value)
+}
+
+// maybeResolveSchemaReferences builds a single self-contained Avro schema string by inlining schema references if any
+func (deserializer *AvroMessageDeserializer) maybeResolveSchemaReferences(schema *srclient.Schema) (string, error) {
+	visited := make(map[string]bool)
+	referenceMap := make(map[string]any)
+
+	err := deserializer.resolveReferences(schema, "", visited, referenceMap)
+	if err != nil {
+		return "", err
+	}
+
+	inlinedNames := make(map[string]bool)
+	resolvedSchemaString, err := inlineReferencesString(schema.Schema(), referenceMap, inlinedNames)
+	if err != nil {
+		return "", err
+	}
+
+	return resolvedSchemaString, nil
+}
+
+// resolveReferences recursively fetches all referenced schemas
+func (deserializer *AvroMessageDeserializer) resolveReferences(
+	schema *srclient.Schema,
+	subjectVerion string,
+	visited map[string]bool,
+	referenceMap map[string]any,
+) error {
+
+	if visited[subjectVerion] {
+		return nil
+	}
+	visited[subjectVerion] = true
+
+	for _, ref := range schema.References() {
+		refSchema, err := deserializer.registry.GetSchemaByVersion(ref.Subject, ref.Version)
+		if err != nil {
+			return err
+		}
+
+		subjectVerion := fmt.Sprintf("%s:%d", ref.Subject, ref.Version)
+		err = deserializer.resolveReferences(refSchema, subjectVerion, visited, referenceMap)
+		if err != nil {
+			return err
+		}
+
+		var parsedChild any
+		if err := json.Unmarshal([]byte(refSchema.Schema()), &parsedChild); err != nil {
+			return fmt.Errorf("failed parsing child schema %s: %w", ref.Name, err)
+		}
+
+		referenceMap[ref.Name] = parsedChild
+	}
+
+	return nil
 }
