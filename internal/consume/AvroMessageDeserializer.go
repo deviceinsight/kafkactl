@@ -98,7 +98,7 @@ func (deserializer *AvroMessageDeserializer) DeserializeValue(consumerMsg *saram
 }
 
 // maybeResolveSchemaReferences builds a single self-contained Avro schema string by inlining schema references if any.
-// Parameter schema is the root schema which potential has references yet to be resolved.
+// Parameter schema is the root schema which potentially has references yet to be resolved.
 func (deserializer *AvroMessageDeserializer) maybeResolveSchemaReferences(schema *srclient.Schema) (string, error) {
 	if len(schema.References()) == 0 {
 		return schema.Schema(), nil
