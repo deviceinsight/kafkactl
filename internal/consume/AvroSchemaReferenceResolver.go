@@ -108,13 +108,13 @@ func inlineReferences(namespace string, currentNode, parentNode, index any, refe
 
 // inlineAllReferences is the wrapper of inlineReferences but accepts string schema input rather than parsed json object
 func inlineAllReferences(schema string, referenceMap map[string]any) (string, error) {
-	var schemaJson any
-	if err := json.Unmarshal([]byte(schema), &schemaJson); err != nil {
+	var schemaJSON any
+	if err := json.Unmarshal([]byte(schema), &schemaJSON); err != nil {
 		return "", err
 	}
 
-	inlineReferences("", schemaJson, nil, nil, referenceMap, map[string]bool{})
-	jsonBytes, err := json.Marshal(schemaJson)
+	inlineReferences("", schemaJSON, nil, nil, referenceMap, map[string]bool{})
+	jsonBytes, err := json.Marshal(schemaJSON)
 	if err != nil {
 		return "", err
 	}

@@ -263,12 +263,12 @@ func claim(t *testing.T, original, expected string, referenceMap map[string]any)
 }
 
 func mustParse(schema string) any {
-	var schemaJson any
-	if err := json.Unmarshal([]byte(schema), &schemaJson); err != nil {
+	var schemaJSON any
+	if err := json.Unmarshal([]byte(schema), &schemaJSON); err != nil {
 		panic(err)
 	}
 
-	return schemaJson
+	return schemaJSON
 }
 
 func normalise(schema string) (string, error) {
