@@ -272,12 +272,12 @@ func mustParse(schema string) any {
 }
 
 func normalise(schema string) (string, error) {
-	var schemaJson any
-	if err := json.Unmarshal([]byte(schema), &schemaJson); err != nil {
+	var schemaJSON any
+	if err := json.Unmarshal([]byte(schema), &schemaJSON); err != nil {
 		return "", err
 	}
 
-	jsonBytes, err := json.MarshalIndent(schemaJson, "", "  ")
+	jsonBytes, err := json.MarshalIndent(schemaJSON, "", "  ")
 	if err != nil {
 		return "", err
 	}
