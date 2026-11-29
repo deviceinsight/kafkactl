@@ -97,18 +97,19 @@ func (deserializer *AvroMessageDeserializer) DeserializeValue(consumerMsg *saram
 	return deserializer.deserialize(consumerMsg.Value)
 }
 
-// maybeResolveSchemaReferences builds a single self-contained Avro schema string by inlining schema references if any
+// maybeResolveSchemaReferences builds a single self-contained Avro schema string by inlining schema references if any.
+// Parameter schema is the root schema which potential has references yet to be resolved.
 func (deserializer *AvroMessageDeserializer) maybeResolveSchemaReferences(schema *srclient.Schema) (string, error) {
-	visited := make(map[string]bool)
-	referenceMap := make(map[string]any)
+	if len(schema.References()) == 0 {
+		return schema.Schema(), nil
+	}
 
-	err := deserializer.resolveReferences(schema, "", visited, referenceMap)
+	referenceMap, err := deserializer.resolveAllReferences(schema)
 	if err != nil {
 		return "", err
 	}
 
-	inlinedNames := make(map[string]bool)
-	resolvedSchemaString, err := inlineReferencesString(schema.Schema(), referenceMap, inlinedNames)
+	resolvedSchemaString, err := inlineAllReferences(schema.Schema(), referenceMap)
 	if err != nil {
 		return "", err
 	}
@@ -116,18 +117,29 @@ func (deserializer *AvroMessageDeserializer) maybeResolveSchemaReferences(schema
 	return resolvedSchemaString, nil
 }
 
-// resolveReferences recursively fetches all referenced schemas
+// resolveAllReferences fetches all referenced schemas and returns them as a reference map keyed
+// by type name (e.g. com.demo.model.MyComplex), value is parsed json object of that avro schema.
+func (deserializer *AvroMessageDeserializer) resolveAllReferences(schema *srclient.Schema) (map[string]any, error) {
+	referenceMap := make(map[string]any)
+
+	err := deserializer.resolveReferences(schema, "", referenceMap)
+	if err != nil {
+		return nil, err
+	}
+
+	return referenceMap, nil
+}
+
+// resolveReferences recursively fetches all referenced schemas and put results into referenceMap.
+// It also avoids repeating schema fetching for a type name (indicated by refName) already fetched.
 func (deserializer *AvroMessageDeserializer) resolveReferences(
 	schema *srclient.Schema,
-	subjectVerion string,
-	visited map[string]bool,
+	refName string,
 	referenceMap map[string]any,
 ) error {
-
-	if visited[subjectVerion] {
+	if referenceMap[refName] != nil {
 		return nil
 	}
-	visited[subjectVerion] = true
 
 	for _, ref := range schema.References() {
 		refSchema, err := deserializer.registry.GetSchemaByVersion(ref.Subject, ref.Version)
@@ -135,8 +147,7 @@ func (deserializer *AvroMessageDeserializer) resolveReferences(
 			return err
 		}
 
-		subjectVerion := fmt.Sprintf("%s:%d", ref.Subject, ref.Version)
-		err = deserializer.resolveReferences(refSchema, subjectVerion, visited, referenceMap)
+		err = deserializer.resolveReferences(refSchema, ref.Name, referenceMap)
 		if err != nil {
 			return err
 		}

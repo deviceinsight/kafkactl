@@ -56,7 +56,6 @@ func applyTypeInlining(namespace string, node, parent, index any, referenceMap m
 	switch typeName := node.(type) {
 	case string:
 		if builtInTypes[typeName] {
-			// no need to apply inlining for built-in types
 			return
 		}
 
@@ -107,14 +106,14 @@ func inlineReferences(namespace string, currentNode, parentNode, index any, refe
 	}
 }
 
-// inlineReferencesString is the wrapper of inlineReferences but accepts string schema input rather than parsed json object
-func inlineReferencesString(schema string, referenceMap map[string]any, inlinedNames map[string]bool) (string, error) {
+// inlineAllReferences is the wrapper of inlineReferences but accepts string schema input rather than parsed json object
+func inlineAllReferences(schema string, referenceMap map[string]any) (string, error) {
 	var schemaJson any
 	if err := json.Unmarshal([]byte(schema), &schemaJson); err != nil {
 		return "", err
 	}
 
-	inlineReferences("", schemaJson, nil, nil, referenceMap, inlinedNames)
+	inlineReferences("", schemaJson, nil, nil, referenceMap, map[string]bool{})
 	jsonBytes, err := json.Marshal(schemaJson)
 	if err != nil {
 		return "", err

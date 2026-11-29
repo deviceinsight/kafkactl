@@ -20,7 +20,7 @@ func TestWhenNoInliningNeeded(t *testing.T) {
 	}
 	`
 
-	assert(t, original, original, make(map[string]any))
+	claim(t, original, original, make(map[string]any))
 }
 
 func TestOneLevelInlining(t *testing.T) {
@@ -85,7 +85,7 @@ func TestOneLevelInlining(t *testing.T) {
 	}
   `
 
-	assert(t, original, expected, referenceMap)
+	claim(t, original, expected, referenceMap)
 }
 
 func TestMultiLevelInlining(t *testing.T) {
@@ -174,7 +174,7 @@ func TestMultiLevelInlining(t *testing.T) {
 	}
   `
 
-	assert(t, original, expected, referenceMap)
+	claim(t, original, expected, referenceMap)
 }
 
 func TestInliningIsDoneOnlyOnce(t *testing.T) {
@@ -239,26 +239,25 @@ func TestInliningIsDoneOnlyOnce(t *testing.T) {
 	}
   `
 
-	assert(t, original, expected, referenceMap)
+	claim(t, original, expected, referenceMap)
 }
 
-func assert(t *testing.T, original, expected string, referenceMap map[string]any) {
-	inlinedNames := map[string]bool{}
-	actual, err := inlineReferencesString(original, referenceMap, inlinedNames)
+func claim(t *testing.T, original, expected string, referenceMap map[string]any) {
+	actual, err := inlineAllReferences(original, referenceMap)
 	if err != nil {
-		t.Errorf("Unexpected Error: %v", err)
+		t.Errorf("unexpected error when inlining references: %v", err)
 		return
 	}
 
 	isSame, err := isSameSchema(expected, actual)
 
 	if err != nil {
-		t.Errorf("Non-Json schema encountered, error: %v", err)
+		t.Errorf("error encountered when inspecting schemas from test: %v", err)
 		return
 	}
 
 	if !isSame {
-		t.Errorf("Schemas Unequal, expected: %s\n and actual: \n%s\n", expected, actual)
+		t.Errorf("schemas unequal, expected: %s\n and actual: \n%s\n", expected, actual)
 		return
 	}
 }
