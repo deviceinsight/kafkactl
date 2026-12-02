@@ -5,7 +5,7 @@
 kafkactl is a command-line interface for Apache Kafka written in Go. It supports topic/consumer-group/ACL/broker/user management, message producing/consuming with Avro/Protobuf/JSON schema support, Kubernetes-proxied execution, and an external plugin system for OAuth token providers.
 
 - **Module**: `github.com/deviceinsight/kafkactl/v5`
-- **Go version**: 1.27.1
+- **Go version**: 1.27.4
 - **Kafka client**: IBM/sarama
 - **CLI framework**: spf13/cobra + spf13/viper
 - **License**: Apache 2.0
