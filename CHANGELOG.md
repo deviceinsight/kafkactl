@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#357](https://github.com/deviceinsight/kafkactl/issues/357) Open lazy broker connections before excluding brokers from replication-factor changes.
 
 ### Added
+- [#153](https://github.com/deviceinsight/kafkactl/issues/153) Configure the consumer group session timeout via `consumer.sessionTimeout`
 - [#337](https://github.com/deviceinsight/kafkactl/issues/337) Support decoding/encoding Avro messages without a schema registry, via `--avro-schema-file` (`produce`/`consume`) and `--avro-schema-header` (`consume`, opt-in, e.g. `ce_dataschema` for CloudEvents-style per-message schema URIs), including CloudEvents in structured content mode with the JSON event format
 - [#365](https://github.com/deviceinsight/kafkactl/issues/365) Support OAuth authentication with Schema Registry
 
