@@ -18,7 +18,7 @@ import (
 func TestConsumerSessionTimeout(t *testing.T) {
 	t.Cleanup(viper.Reset)
 	global.NewConfig().Flags().Context = "test"
-	for setting, want := range map[string]time.Duration{"": sarama.NewConfig().Consumer.Group.Session.Timeout, "30s": 30 * time.Second} {
+	for setting, want := range map[string]time.Duration{"": sarama.NewConfig().Consumer.Group.Session.Timeout, "30s": 30 * time.Second, "2s": 2 * time.Second} {
 		viper.Reset()
 		viper.Set("contexts.test.requestTimeout", "5s")
 		if setting != "" {
@@ -34,6 +34,9 @@ func TestConsumerSessionTimeout(t *testing.T) {
 		}
 		if config.Consumer.Group.Session.Timeout != want || config.Admin.Timeout != 5*time.Second {
 			t.Fatalf("got consumer timeout %v and admin timeout %v, want %v and 5s", config.Consumer.Group.Session.Timeout, config.Admin.Timeout, want)
+		}
+		if err := config.Validate(); err != nil {
+			t.Fatalf("sessionTimeout %q: %v", setting, err)
 		}
 	}
 }

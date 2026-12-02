@@ -360,6 +360,8 @@ func CreateClientConfig(context *ClientContext) (*sarama.Config, error) {
 
 	if context.Consumer.SessionTimeout > 0 {
 		config.Consumer.Group.Session.Timeout = context.Consumer.SessionTimeout
+		// sarama rejects every client config whose heartbeat is not below the session timeout
+		config.Consumer.Group.Heartbeat.Interval = min(config.Consumer.Group.Heartbeat.Interval, context.Consumer.SessionTimeout/3)
 	}
 
 	if context.RequestTimeout > 0 {
