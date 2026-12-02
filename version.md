@@ -1,1 +1,1 @@
-[![version](https://img.shields.io/badge/version-v5.21.0-blue)](https://github.com/deviceinsight/kafkactl/releases/tag/v5.21.0)
+[![version](https://img.shields.io/badge/version-v5.22.0-blue)](https://github.com/deviceinsight/kafkactl/releases/tag/v5.22.0)

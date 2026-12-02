@@ -9,11 +9,11 @@ A command-line interface the simplifies interaction with Kafka.
 ### Options
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -h, --help                 help for kafkactl
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -h, --help[=true|false]            help for kafkactl
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ### SEE ALSO
@@ -40,16 +40,16 @@ alter topics, partitions, brokers, users
 #### Options
 
 ```
-  -h, --help   help for alter
+  -h, --help[=true|false]   help for alter
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -72,18 +72,18 @@ kafkactl alter broker BROKER [flags]
 ##### Options
 
 ```
-  -c, --config key=value   configs in format key=value
-  -h, --help               help for broker
-  -v, --validate-only      validate only
+  -c, --config key=value             configs in format key=value
+  -h, --help[=true|false]            help for broker
+  -v, --validate-only[=true|false]   validate only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -102,18 +102,18 @@ kafkactl alter partition TOPIC PARTITION [flags]
 ##### Options
 
 ```
-  -h, --help                  help for partition
-  -r, --replicas int32Slice   set replicas for a partition (default [])
-  -v, --validate-only         validate only
+  -h, --help[=true|false]            help for partition
+  -r, --replicas int32Slice          set replicas for a partition (default [])
+  -v, --validate-only[=true|false]   validate only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -132,20 +132,20 @@ kafkactl alter topic TOPIC [flags]
 ##### Options
 
 ```
-  -c, --config key=value           configs in format key=value
-  -h, --help                       help for topic
-  -p, --partitions int32           number of partitions
-  -r, --replication-factor int16   replication factor
-  -v, --validate-only              validate only
+  -c, --config key=value             configs in format key=value
+  -h, --help[=true|false]            help for topic
+  -p, --partitions int32             number of partitions
+  -r, --replication-factor int16     replication factor
+  -v, --validate-only[=true|false]   validate only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -164,20 +164,20 @@ kafkactl alter user USERNAME [flags]
 ##### Options
 
 ```
-  -h, --help               help for user
-  -i, --iterations int32   SCRAM iterations (default 4096)
-  -m, --mechanism string   SCRAM mechanism (SCRAM-SHA-256, SCRAM-SHA-512) (default "SCRAM-SHA-256")
-  -p, --password string    new user password
-  -s, --salt string        custom salt (base64 encoded, generated if not provided)
+  -h, --help[=true|false]   help for user
+  -i, --iterations int32    SCRAM iterations (default 4096)
+  -m, --mechanism string    SCRAM mechanism (SCRAM-SHA-256, SCRAM-SHA-512) (default "SCRAM-SHA-256")
+  -p, --password string     new user password
+  -s, --salt string         custom salt (base64 encoded, generated if not provided)
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -196,16 +196,16 @@ kafkactl attach [flags]
 #### Options
 
 ```
-  -h, --help   help for attach
+  -h, --help[=true|false]   help for attach
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -220,16 +220,16 @@ clone topics, consumerGroups
 #### Options
 
 ```
-  -h, --help   help for clone
+  -h, --help[=true|false]   help for clone
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -250,16 +250,16 @@ kafkactl clone consumer-group SOURCE_GROUP TARGET_GROUP [flags]
 ##### Options
 
 ```
-  -h, --help   help for consumer-group
+  -h, --help[=true|false]   help for consumer-group
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -278,16 +278,16 @@ kafkactl clone topic SOURCE_TOPIC TARGET_TOPIC [flags]
 ##### Options
 
 ```
-  -h, --help   help for topic
+  -h, --help[=true|false]   help for topic
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -335,16 +335,16 @@ kafkactl completion [bash|zsh|fish|powershell]
 #### Options
 
 ```
-  -h, --help   help for completion
+  -h, --help[=true|false]   help for completion
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -359,16 +359,16 @@ show and edit configurations
 #### Options
 
 ```
-  -h, --help   help for config
+  -h, --help[=true|false]   help for config
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -395,16 +395,16 @@ kafkactl config current-context [flags]
 ##### Options
 
 ```
-  -h, --help   help for current-context
+  -h, --help[=true|false]   help for current-context
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -427,17 +427,17 @@ kafkactl config get-contexts [flags]
 ##### Options
 
 ```
-  -h, --help            help for get-contexts
-  -o, --output string   output format. One of: compact
+  -h, --help[=true|false]   help for get-contexts
+  -o, --output string       output format. One of: compact
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -460,16 +460,16 @@ kafkactl config use-context [flags]
 ##### Options
 
 ```
-  -h, --help   help for use-context
+  -h, --help[=true|false]   help for use-context
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -492,16 +492,16 @@ kafkactl config view [flags]
 ##### Options
 
 ```
-  -h, --help   help for view
+  -h, --help[=true|false]   help for view
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -520,15 +520,17 @@ kafkactl consume TOPIC [flags]
 #### Options
 
 ```
-  -e, --exit                                                                             stop consuming when latest offset is reached
+      --avro-schema-file string                                                          static avro schema (local path, file:// or http(s) url) used to decode the message value, bypassing the schema registry
+      --avro-schema-header string                                                        message header containing the avro schema uri (http(s):// or file://, e.g. ce_dataschema), opt-in, see README
+  -e, --exit[=true|false]                                                                stop consuming when latest offset is reached
       --filter-header stringToString                                                     filter messages headers with glob pattern (default [])
       --filter-key string                                                                filter messages keys with glob pattern
       --filter-value string                                                              filter messages values with glob pattern
-  -b, --from-beginning                                                                   set offset for consumer to the oldest offset
+  -b, --from-beginning[=true|false]                                                      set offset for consumer to the oldest offset
       --from-timestamp string                                                            consume data from offset of given timestamp
   -g, --group string                                                                     consumer group to join
-  -h, --help                                                                             help for consume
-      --ignore-errors                                                                    continue consuming when a message cannot be deserialized, printing a warning instead of aborting
+  -h, --help[=true|false]                                                                help for consume
+      --ignore-errors[=true|false]                                                       continue consuming when a message cannot be deserialized, printing a warning instead of aborting
   -i, --isolation-level string                                                           isolationLevel to use. One of: ReadUncommitted|ReadCommitted
       --key-encoding string                                                              key encoding (auto-detected by default). One of: none|hex|base64
       --key-proto-type string                                                            key protobuf message type
@@ -536,12 +538,12 @@ kafkactl consume TOPIC [flags]
       --offset partition=offset (for partitions not specified, other parameters apply)   offsets in format partition=offset (for partitions not specified, other parameters apply)
   -o, --output string                                                                    output format. One of: json|yaml
   -p, --partitions ints                                                                  partitions to consume. The default is to consume from all partitions.
-      --print-all                                                                        print all messages details
-      --print-headers                                                                    print message headers
-  -k, --print-keys                                                                       print message keys
-      --print-partitions                                                                 print message partitions
-  -a, --print-schema                                                                     print details about schema used for decoding
-  -t, --print-timestamps                                                                 print message timestamps
+      --print-all[=true|false]                                                           print all messages details
+      --print-headers[=true|false]                                                       print message headers
+  -k, --print-keys[=true|false]                                                          print message keys
+      --print-partitions[=true|false]                                                    print message partitions
+  -a, --print-schema[=true|false]                                                        print details about schema used for decoding
+  -t, --print-timestamps[=true|false]                                                    print message timestamps
       --proto-file strings                                                               additional protobuf description file for searching message description
       --proto-import-path strings                                                        additional path to search files listed in proto 'import' directive
       --proto-marshal-option strings                                                     json marshall options to use for protobuf. Format is key=value. Valid keys are allowpartial,useprotonames,useenumnumbers,emitdefaultvalues
@@ -556,10 +558,10 @@ kafkactl consume TOPIC [flags]
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -574,16 +576,16 @@ create topics, consumerGroups, acls, users
 #### Options
 
 ```
-  -h, --help   help for create
+  -h, --help[=true|false]   help for create
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -606,26 +608,26 @@ kafkactl create access-control-list [flags]
 ##### Options
 
 ```
-  -a, --allow                   acl of permissionType 'allow' (choose this or 'deny')
-  -c, --cluster                 create acl for the cluster
-  -d, --deny                    acl of permissionType 'deny' (choose this or 'allow')
-  -g, --group string            create acl for a consumer group
-  -h, --help                    help for access-control-list
-      --host stringArray        hosts to allow
-  -o, --operation stringArray   operations of acl
-      --pattern string          pattern type. one of (match, prefixed, literal) (default "literal")
-  -p, --principal string        principal to be authenticated
-  -t, --topic string            create acl for a topic
-  -v, --validate-only           validate only
+  -a, --allow[=true|false]           acl of permissionType 'allow' (choose this or 'deny')
+  -c, --cluster[=true|false]         create acl for the cluster
+  -d, --deny[=true|false]            acl of permissionType 'deny' (choose this or 'allow')
+  -g, --group string                 create acl for a consumer group
+  -h, --help[=true|false]            help for access-control-list
+      --host stringArray             hosts to allow
+  -o, --operation stringArray        operations of acl
+      --pattern string               pattern type. one of (match, prefixed, literal) (default "literal")
+  -p, --principal string             principal to be authenticated
+  -t, --topic string                 create acl for a topic
+  -v, --validate-only[=true|false]   validate only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -644,21 +646,21 @@ kafkactl create consumer-group GROUP [flags]
 ##### Options
 
 ```
-  -h, --help                help for consumer-group
-      --newest              set the offset to newest offset (for all partitions or the specified partition)
-      --offset int          set offset to this value. offset with value -1 is ignored (default -1)
-      --oldest              set the offset to oldest offset (for all partitions or the specified partition)
-  -p, --partition int32     partition to create group for. -1 stands for all partitions (default -1)
-  -t, --topic stringArray   one or more topics to create group for
+  -h, --help[=true|false]     help for consumer-group
+      --newest[=true|false]   set the offset to newest offset (for all partitions or the specified partition)
+      --offset int            set offset to this value. offset with value -1 is ignored (default -1)
+      --oldest[=true|false]   set the offset to oldest offset (for all partitions or the specified partition)
+  -p, --partition int32       partition to create group for. -1 stands for all partitions (default -1)
+  -t, --topic stringArray     one or more topics to create group for
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -677,21 +679,21 @@ kafkactl create topic TOPIC [flags]
 ##### Options
 
 ```
-  -c, --config key=value           configs in format key=value
-  -f, --file string                file with topic description
-  -h, --help                       help for topic
-  -p, --partitions int32           number of partitions (default 1)
-  -r, --replication-factor int16   replication factor (default -1)
-  -v, --validate-only              validate only
+  -c, --config key=value             configs in format key=value
+  -f, --file string                  file with topic description
+  -h, --help[=true|false]            help for topic
+  -p, --partitions int32             number of partitions (default 1)
+  -r, --replication-factor int16     replication factor (default -1)
+  -v, --validate-only[=true|false]   validate only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -710,20 +712,20 @@ kafkactl create user USERNAME [flags]
 ##### Options
 
 ```
-  -h, --help               help for user
-  -i, --iterations int32   SCRAM iterations (default 4096)
-  -m, --mechanism string   SCRAM mechanism (SCRAM-SHA-256, SCRAM-SHA-512) (default "SCRAM-SHA-256")
-  -p, --password string    user password
-  -s, --salt string        custom salt (base64 encoded, generated if not provided)
+  -h, --help[=true|false]   help for user
+  -i, --iterations int32    SCRAM iterations (default 4096)
+  -m, --mechanism string    SCRAM mechanism (SCRAM-SHA-256, SCRAM-SHA-512) (default "SCRAM-SHA-256")
+  -p, --password string     user password
+  -s, --salt string         custom salt (base64 encoded, generated if not provided)
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -738,16 +740,16 @@ delete topics, consumerGroups, consumer-group-offset, acls, records, users
 #### Options
 
 ```
-  -h, --help   help for delete
+  -h, --help[=true|false]   help for delete
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -772,27 +774,27 @@ kafkactl delete access-control-list [flags]
 ##### Options
 
 ```
-  -a, --allow                  acl of permissionType 'allow'
-  -c, --cluster                delete acl for the cluster
-  -d, --deny                   acl of permissionType 'deny'
-  -g, --groups                 delete acl for a consumer group
-  -h, --help                   help for access-control-list
-      --host string            host of acl
-  -o, --operation string       operation of acl
-      --pattern string         pattern type. one of (any, match, prefixed, literal)
-  -p, --principal string       principal of acl
-  -r, --resource-name string   resource name of acl (e.g. topic name)
-  -t, --topics                 delete acl for a topic
-  -v, --validate-only          validate only
+  -a, --allow[=true|false]           acl of permissionType 'allow'
+  -c, --cluster[=true|false]         delete acl for the cluster
+  -d, --deny[=true|false]            acl of permissionType 'deny'
+  -g, --groups[=true|false]          delete acl for a consumer group
+  -h, --help[=true|false]            help for access-control-list
+      --host string                  host of acl
+  -o, --operation string             operation of acl
+      --pattern string               pattern type. one of (any, match, prefixed, literal)
+  -p, --principal string             principal of acl
+  -r, --resource-name string         resource name of acl (e.g. topic name)
+  -t, --topics[=true|false]          delete acl for a topic
+  -v, --validate-only[=true|false]   validate only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -811,18 +813,18 @@ kafkactl delete consumer-group-offset CONSUMER-GROUP --topic=TOPIC --partition=P
 ##### Options
 
 ```
-  -h, --help              help for consumer-group-offset
-  -p, --partition int32   delete offset for this partition. -1 stands for all partitions (default -1)
-  -t, --topic string      delete offset for this topic
+  -h, --help[=true|false]   help for consumer-group-offset
+  -p, --partition int32     delete offset for this partition. -1 stands for all partitions (default -1)
+  -t, --topic string        delete offset for this topic
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -841,16 +843,16 @@ kafkactl delete consumer-group CONSUMER-GROUP [flags]
 ##### Options
 
 ```
-  -h, --help   help for consumer-group
+  -h, --help[=true|false]   help for consumer-group
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -869,17 +871,17 @@ kafkactl delete records TOPIC [flags]
 ##### Options
 
 ```
-  -h, --help                      help for records
+  -h, --help[=true|false]         help for records
       --offset partition=offset   offsets in format partition=offset. records with smaller offset will be deleted.
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -898,16 +900,16 @@ kafkactl delete topic TOPIC [flags]
 ##### Options
 
 ```
-  -h, --help   help for topic
+  -h, --help[=true|false]   help for topic
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -926,17 +928,17 @@ kafkactl delete user USERNAME [flags]
 ##### Options
 
 ```
-  -h, --help               help for user
-  -m, --mechanism string   SCRAM mechanism to delete (SCRAM-SHA-256, SCRAM-SHA-512) (default "SCRAM-SHA-256")
+  -h, --help[=true|false]   help for user
+  -m, --mechanism string    SCRAM mechanism to delete (SCRAM-SHA-256, SCRAM-SHA-512) (default "SCRAM-SHA-256")
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -951,16 +953,16 @@ describe topics, consumerGroups, brokers, users
 #### Options
 
 ```
-  -h, --help   help for describe
+  -h, --help[=true|false]   help for describe
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -983,18 +985,18 @@ kafkactl describe broker ID [flags]
 ##### Options
 
 ```
-  -a, --all-configs     print all configs including defaults
-  -h, --help            help for broker
-  -o, --output string   output format. One of: json|yaml|wide
+  -a, --all-configs[=true|false]   print all configs including defaults
+  -h, --help[=true|false]          help for broker
+  -o, --output string              output format. One of: json|yaml|wide
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1013,21 +1015,21 @@ kafkactl describe consumer-group GROUP [flags]
 ##### Options
 
 ```
-  -h, --help            help for consumer-group
-  -l, --only-with-lag   show only partitions that have a lag
-  -o, --output string   output format. One of: json|yaml|wide
-  -m, --print-members   print group members (default true)
-  -T, --print-topics    print topic details (default true)
-  -t, --topic string    show group details for given topic only
+  -h, --help[=true|false]            help for consumer-group
+  -l, --only-with-lag[=true|false]   show only partitions that have a lag
+  -o, --output string                output format. One of: json|yaml|wide
+  -m, --print-members[=true|false]   print group members (default true)
+  -T, --print-topics[=true|false]    print topic details (default true)
+  -t, --topic string                 show group details for given topic only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1046,19 +1048,19 @@ kafkactl describe topic TOPIC [flags]
 ##### Options
 
 ```
-  -a, --all-configs     print all configs including defaults
-  -h, --help            help for topic
-  -o, --output string   output format. One of: json|yaml|wide
-  -s, --skip-empty      show only partitions that have a messages
+  -a, --all-configs[=true|false]   print all configs including defaults
+  -h, --help[=true|false]          help for topic
+  -o, --output string              output format. One of: json|yaml|wide
+  -s, --skip-empty[=true|false]    show only partitions that have a messages
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1077,17 +1079,17 @@ kafkactl describe user USERNAME [flags]
 ##### Options
 
 ```
-  -h, --help            help for user
-  -o, --output string   output format. One of: json|yaml
+  -h, --help[=true|false]   help for user
+  -o, --output string       output format. One of: json|yaml
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1102,16 +1104,16 @@ get info about topics, consumerGroups, acls, brokers, users
 #### Options
 
 ```
-  -h, --help   help for get
+  -h, --help[=true|false]   help for get
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -1135,27 +1137,27 @@ kafkactl get access-control-list [flags]
 ##### Options
 
 ```
-  -a, --allow                  acl of permissionType 'allow'
-  -c, --cluster                list acl for the cluster
-  -d, --deny                   acl of permissionType 'deny'
-  -g, --groups                 list acl for consumer groups
-  -h, --help                   help for access-control-list
+  -a, --allow[=true|false]     acl of permissionType 'allow'
+  -c, --cluster[=true|false]   list acl for the cluster
+  -d, --deny[=true|false]      acl of permissionType 'deny'
+  -g, --groups[=true|false]    list acl for consumer groups
+  -h, --help[=true|false]      help for access-control-list
       --host string            host of acl
       --operation string       operation of acl (default "any")
   -o, --output string          output format. One of: json|yaml
       --pattern string         pattern type. one of (any, match, prefixed, literal) (default "any")
   -p, --principal string       principal of acl
   -r, --resource-name string   resource name of acl (e.g. topic name)
-  -t, --topics                 list acl for topics
+  -t, --topics[=true|false]    list acl for topics
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1174,17 +1176,17 @@ kafkactl get brokers [flags]
 ##### Options
 
 ```
-  -h, --help            help for brokers
-  -o, --output string   output format. One of: json|yaml|compact
+  -h, --help[=true|false]   help for brokers
+  -o, --output string       output format. One of: json|yaml|compact
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1203,18 +1205,18 @@ kafkactl get consumer-groups [flags]
 ##### Options
 
 ```
-  -h, --help            help for consumer-groups
-  -o, --output string   output format. One of: json|yaml|wide|compact
-  -t, --topic string    show groups for given topic only
+  -h, --help[=true|false]   help for consumer-groups
+  -o, --output string       output format. One of: json|yaml|wide|compact
+  -t, --topic string        show groups for given topic only
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1233,17 +1235,17 @@ kafkactl get topics [flags]
 ##### Options
 
 ```
-  -h, --help            help for topics
-  -o, --output string   output format. One of: json|yaml|wide|compact
+  -h, --help[=true|false]   help for topics
+  -o, --output string       output format. One of: json|yaml|wide|compact
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1262,17 +1264,17 @@ kafkactl get users [flags]
 ##### Options
 
 ```
-  -h, --help            help for users
-  -o, --output string   output format. One of: json|yaml
+  -h, --help[=true|false]   help for users
+  -o, --output string       output format. One of: json|yaml
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1291,9 +1293,10 @@ kafkactl produce TOPIC [flags]
 #### Options
 
 ```
+      --avro-schema-file string     avro schema (local path, file:// or http(s) url) used to encode the message value, bypassing the schema registry
   -f, --file string                 file to read input from
   -H, --header key:value            headers in format key:value
-  -h, --help                        help for produce
+  -h, --help[=true|false]           help for produce
       --input-format string         input format. One of: csv,json (default is csv)
   -k, --key string                  key to use for all messages
       --key-encoding string         key encoding (none by default). One of: none|hex|base64
@@ -1301,7 +1304,7 @@ kafkactl produce TOPIC [flags]
   -K, --key-schema-version int      avro schema version that should be used for key serialization (default is latest) (default -1)
   -L, --lineSeparator string        separator to split multiple messages from stdin or file (default "\n")
       --max-message-bytes int       the maximum permitted size of a message (defaults to 1000000)
-      --null-value                  produce a null value (can be used instead of providing a value with --value)
+      --null-value[=true|false]     produce a null value (can be used instead of providing a value with --value)
   -p, --partition int32             partition to produce to (default -1)
   -P, --partitioner murmur2         the partitioning scheme to use. Can be murmur2, `hash`, `hash-ref` `manual`, or `random`. (default is murmur2)
       --proto-file strings          additional protobuf description file for searching message description
@@ -1310,7 +1313,7 @@ kafkactl produce TOPIC [flags]
   -r, --rate int                    amount of messages per second to produce on the topic (default -1)
       --required-acks NoResponse    required acks. One of NoResponse, `WaitForLocal`, `WaitForAll`. (default is WaitForLocal)
   -S, --separator string            separator to split key and value from stdin or file
-  -s, --silent                      do not write to standard output
+  -s, --silent[=true|false]         do not write to standard output
   -v, --value string                value to produce
       --value-encoding string       value encoding (none by default). One of: none|hex|base64
       --value-proto-type string     value protobuf message type
@@ -1320,10 +1323,10 @@ kafkactl produce TOPIC [flags]
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -1338,16 +1341,16 @@ reset consumerGroupsOffset
 #### Options
 
 ```
-  -h, --help   help for reset
+  -h, --help[=true|false]   help for reset
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
@@ -1367,25 +1370,25 @@ kafkactl reset consumer-group-offset GROUP [flags]
 ##### Options
 
 ```
-      --all-topics           do the operation for all topics in the consumer group
-  -e, --execute              execute the reset (as default only the results are displayed for validation)
-  -h, --help                 help for consumer-group-offset
-      --newest               set the offset to newest offset (for all partitions or the specified partition)
-      --offset int           set offset to this value. offset with value -1 is ignored (default -1)
-      --oldest               set the offset to oldest offset (for all partitions or the specified partition)
-  -o, --output string        output format. One of: json|yaml
-  -p, --partition int32      partition to apply the offset. -1 stands for all partitions (default -1)
-      --to-datetime string   set the offset to offset of given timestamp
-  -t, --topic stringArray    one ore more topics to change offset for
+      --all-topics[=true|false]   do the operation for all topics in the consumer group
+  -e, --execute[=true|false]      execute the reset (as default only the results are displayed for validation)
+  -h, --help[=true|false]         help for consumer-group-offset
+      --newest[=true|false]       set the offset to newest offset (for all partitions or the specified partition)
+      --offset int                set offset to this value. offset with value -1 is ignored (default -1)
+      --oldest[=true|false]       set the offset to oldest offset (for all partitions or the specified partition)
+  -o, --output string             output format. One of: json|yaml
+  -p, --partition int32           partition to apply the offset. -1 stands for all partitions (default -1)
+      --to-datetime string        set the offset to offset of given timestamp
+  -t, --topic stringArray         one ore more topics to change offset for
 ```
 
 ##### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 ##### SEE ALSO
@@ -1404,16 +1407,16 @@ kafkactl version [flags]
 #### Options
 
 ```
-  -h, --help   help for version
+  -h, --help[=true|false]   help for version
 ```
 
 #### Options inherited from parent commands
 
 ```
-      --clear-keyring        clear stored credentials from keyring and re-prompt
-  -C, --config-file string   config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
-      --context string       The name of the context to use
-  -V, --verbose              verbose output
+      --clear-keyring[=true|false]   clear stored credentials from keyring and re-prompt
+  -C, --config-file string           config file. default locations: [$HOME/.config/kafkactl $HOME/.kafkactl $APPDATA/kafkactl /etc/kafkactl]
+      --context string               The name of the context to use
+  -V, --verbose[=true|false]         verbose output
 ```
 
 #### SEE ALSO
