@@ -20,7 +20,8 @@ import (
 	"github.com/deviceinsight/kafkactl/v5/internal"
 	"github.com/deviceinsight/kafkactl/v5/internal/output"
 	"github.com/deviceinsight/kafkactl/v5/internal/producer"
-	"github.com/gobwas/glob"
+	"github.com/gobwas/glob/syntax"
+	"github.com/gobwas/glob/syntax/ast"
 	"github.com/pkg/errors"
 )
 
@@ -79,7 +80,8 @@ func (operation *Operation) Consume(topic string, flags Flags) error {
 		topExists     bool
 	)
 
-	if err = validatePartitioner(flags); err != nil {
+	partitionKey, err := partitionerKey(flags)
+	if err != nil {
 		return err
 	}
 
@@ -152,7 +154,7 @@ func (operation *Operation) Consume(topic string, flags Flags) error {
 			return errors.Wrap(err, "failed to get the list of partitions")
 		}
 
-		partition, err := keyPartition(topic, flags.FilterKey, flags.Partitioner, int32(len(topicPartitions)))
+		partition, err := keyPartition(topic, partitionKey, flags.Partitioner, int32(len(topicPartitions)))
 		if err != nil {
 			return err
 		}
@@ -257,33 +259,55 @@ func addFlagsToProtobufConfig(protobufConfig internal.ProtobufConfig, flags Flag
 	return protobufConfig, nil
 }
 
-// validatePartitioner checks the flags that restrict consuming to the partition of the --filter-key.
-func validatePartitioner(flags Flags) error {
+func partitionerKey(flags Flags) (string, error) {
 	if flags.Partitioner == "" {
-		return nil
+		return "", nil
 	}
 
 	if flags.FilterKey == "" {
-		return errors.New("parameter --partitioner requires --filter-key")
+		return "", errors.New("parameter --partitioner requires --filter-key")
 	}
 
-	if glob.QuoteMeta(flags.FilterKey) != flags.FilterKey {
-		return errors.New("parameter --partitioner requires --filter-key to be a key, not a glob pattern")
+	key, err := literalKey(flags.FilterKey)
+	if err != nil {
+		return "", err
+	}
+
+	if flags.KeyProtoType != "" {
+		return "", errors.New("parameters --key-proto-type and --partitioner cannot be used together")
 	}
 
 	if flags.Group != "" {
-		return errors.New("parameters --group and --partitioner cannot be used together")
+		return "", errors.New("parameters --group and --partitioner cannot be used together")
 	}
 
 	if len(flags.Partitions) > 0 {
-		return errors.New("parameters --partitions and --partitioner cannot be used together")
+		return "", errors.New("parameters --partitions and --partitioner cannot be used together")
 	}
 
-	_, err := producer.PartitionerForKey(flags.Partitioner)
-	return err
+	if _, err = producer.PartitionerForKey(flags.Partitioner); err != nil {
+		return "", err
+	}
+
+	return key, nil
 }
 
-// keyPartition returns the partition, out of numPartitions, that the partitioner maps the key to.
+func literalKey(pattern string) (string, error) {
+	// glob.Compile parses the pattern the same way, so a pattern that parses to a single text node matches only that text
+	tree, err := syntax.Parse(pattern)
+	if err != nil {
+		return "", errors.Wrap(err, "invalid glob pattern for --filter-key")
+	}
+
+	if len(tree.Children) == 1 {
+		if text, ok := tree.Children[0].Value.(ast.Text); ok {
+			return text.Text, nil
+		}
+	}
+
+	return "", errors.New(`parameter --partitioner requires --filter-key to be a key, not a glob pattern. Escape the characters *?[]{}\ with a backslash`)
+}
+
 func keyPartition(topic, key, partitioner string, numPartitions int32) (int32, error) {
 	partitionerConstructor, err := producer.PartitionerForKey(partitioner)
 	if err != nil {

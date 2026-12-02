@@ -334,12 +334,10 @@ func parsePartitioner(partitioner string, flags Flags) (sarama.PartitionerConstr
 		}
 		return sarama.NewManualPartitioner, nil
 	default:
-		return nil, errors.Errorf("partitioner %s not supported", flags.Partitioner)
+		return nil, errors.Errorf("partitioner %s not supported", partitioner)
 	}
 }
 
-// PartitionerForKey returns the partitioner of a partitioning scheme that derives the partition from the
-// message key: murmur2, hash or hash-ref.
 func PartitionerForKey(partitioner string) (sarama.PartitionerConstructor, error) {
 	switch partitioner {
 	case "murmur2":
@@ -349,8 +347,10 @@ func PartitionerForKey(partitioner string) (sarama.PartitionerConstructor, error
 		return sarama.NewHashPartitioner, nil
 	case "hash-ref":
 		return sarama.NewReferenceHashPartitioner, nil
+	case "random", "manual":
+		return nil, errors.Errorf("partitioner %s does not derive the partition from the key. One of: murmur2|hash|hash-ref", partitioner)
 	default:
-		return nil, errors.Errorf("partitioner %s does not derive the partition from the key", partitioner)
+		return nil, errors.Errorf("partitioner %s not supported. One of: murmur2|hash|hash-ref", partitioner)
 	}
 }
 
