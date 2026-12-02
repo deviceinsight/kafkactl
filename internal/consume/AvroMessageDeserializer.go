@@ -1,6 +1,9 @@
 package consume
 
 import (
+	"encoding/json"
+	"fmt"
+
 	"github.com/IBM/sarama"
 	"github.com/deviceinsight/kafkactl/v5/internal"
 	"github.com/deviceinsight/kafkactl/v5/internal/helpers/avro"
@@ -59,7 +62,12 @@ func (deserializer *AvroMessageDeserializer) deserialize(data []byte) (*Deserial
 
 	payload := deserializer.registry.ExtractPayload(data)
 
-	avroCodec, err := avro.CompileCodec(schema.Schema(), deserializer.jsonCodec)
+	resolvedSchemaString, err := deserializer.maybeResolveSchemaReferences(schema)
+	if err != nil {
+		return nil, errors.Wrap(err, "failed to resolve schema references")
+	}
+
+	avroCodec, err := avro.CompileCodec(resolvedSchemaString, deserializer.jsonCodec)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to initialize avro codec")
 	}
@@ -87,4 +95,70 @@ func (deserializer *AvroMessageDeserializer) DeserializeKey(consumerMsg *sarama.
 func (deserializer *AvroMessageDeserializer) DeserializeValue(consumerMsg *sarama.ConsumerMessage) (*DeserializedData, error) {
 	output.Debugf("deserialize value with AvroMessageDeserializer")
 	return deserializer.deserialize(consumerMsg.Value)
+}
+
+// maybeResolveSchemaReferences builds a single self-contained Avro schema string by inlining schema references if any.
+// Parameter schema is the root schema which potentially has references yet to be resolved.
+func (deserializer *AvroMessageDeserializer) maybeResolveSchemaReferences(schema *srclient.Schema) (string, error) {
+	if len(schema.References()) == 0 {
+		return schema.Schema(), nil
+	}
+
+	referenceMap, err := deserializer.resolveAllReferences(schema)
+	if err != nil {
+		return "", err
+	}
+
+	resolvedSchemaString, err := inlineAllReferences(schema.Schema(), referenceMap)
+	if err != nil {
+		return "", err
+	}
+
+	return resolvedSchemaString, nil
+}
+
+// resolveAllReferences fetches all referenced schemas and returns them as a reference map keyed
+// by type name (e.g. com.demo.model.MyComplex), value is parsed json object of that avro schema.
+func (deserializer *AvroMessageDeserializer) resolveAllReferences(schema *srclient.Schema) (map[string]any, error) {
+	referenceMap := make(map[string]any)
+
+	err := deserializer.resolveReferences(schema, "", referenceMap)
+	if err != nil {
+		return nil, err
+	}
+
+	return referenceMap, nil
+}
+
+// resolveReferences recursively fetches all referenced schemas and put results into referenceMap.
+// It also avoids repeating schema fetching for a type name (indicated by refName) already fetched.
+func (deserializer *AvroMessageDeserializer) resolveReferences(
+	schema *srclient.Schema,
+	refName string,
+	referenceMap map[string]any,
+) error {
+	if referenceMap[refName] != nil {
+		return nil
+	}
+
+	for _, ref := range schema.References() {
+		refSchema, err := deserializer.registry.GetSchemaByVersion(ref.Subject, ref.Version)
+		if err != nil {
+			return err
+		}
+
+		err = deserializer.resolveReferences(refSchema, ref.Name, referenceMap)
+		if err != nil {
+			return err
+		}
+
+		var parsedChild any
+		if err := json.Unmarshal([]byte(refSchema.Schema()), &parsedChild); err != nil {
+			return fmt.Errorf("failed parsing child schema %s: %w", ref.Name, err)
+		}
+
+		referenceMap[ref.Name] = parsedChild
+	}
+
+	return nil
 }
