@@ -33,7 +33,8 @@ const _type = "type"
 const _namespace = "namespace"
 
 /*
-		applyTypeInlining replaces custom type names with their full definition, e.g.
+		applyTypeInlining replaces custom type names with their full definition so that the schema becomes
+		self-contained and can be used to decode avro messages. For example, a schema (before inlining):
 
 	  {"name": "complex", "type": "MyComplex"},
 	  {"name": "nextComplex", "type": ["null", "MyComplex"]}
@@ -135,7 +136,7 @@ func extractSubNodeByType(node map[string]any, typ, subName string) any {
 	return nil
 }
 
-// extractSubNodeByType extracts value of "namespace" field from input node
+// extractNamespace extracts value of "namespace" field from input node
 func extractNamespace(node map[string]any) string {
 	if namespace, ok := node[_namespace]; ok {
 		return namespace.(string)
