@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- [#187](https://github.com/deviceinsight/kafkactl/issues/187) `consume --partitioner` reads only the partition that the key of `--filter-key` is mapped to
+
 ## 5.22.0 - 2026-12-02
 
 ### Fixed

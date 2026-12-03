@@ -12,6 +12,7 @@ import (
 	"github.com/IBM/sarama"
 	"github.com/deviceinsight/kafkactl/v5/internal"
 	"github.com/deviceinsight/kafkactl/v5/internal/output"
+	"github.com/gobwas/glob"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -193,5 +194,114 @@ func TestCreateDeserializerChain_WithoutAvroFlags(t *testing.T) {
 		if name == "*consume.AvroFileMessageDeserializer" {
 			t.Fatal("did not expect an avro file deserializer without --avro-schema-file/--avro-schema-header")
 		}
+	}
+}
+
+func TestKeyPartitionMatchesJavaClient(t *testing.T) {
+	t.Parallel()
+
+	// Utils.murmur2 of the Java client hashes "21" to -973932308 and "foobar" to -790332482.
+	for key, expected := range map[string]int32{"21": 340, "foobar": 166} {
+		partition, err := keyPartition("topic", key, "murmur2", 1000)
+		if err != nil {
+			t.Fatalf("unexpected error for key %q: %v", key, err)
+		}
+		if partition != expected {
+			t.Fatalf("expected key %q in partition %d, got %d", key, expected, partition)
+		}
+	}
+}
+
+func TestKeyPartitionRejectsPartitionersNotDerivedFromKey(t *testing.T) {
+	t.Parallel()
+
+	for _, partitioner := range []string{"random", "manual"} {
+		if _, err := keyPartition("topic", "key", partitioner, 4); err == nil {
+			t.Fatalf("expected an error for partitioner %q", partitioner)
+		}
+	}
+}
+
+func TestPartitionerKey(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		flags   Flags
+		wantKey string
+		wantErr string
+	}{
+		{name: "without partitioner", flags: Flags{FilterKey: "user-*"}},
+		{name: "with key", flags: Flags{Partitioner: "murmur2", FilterKey: "user-1"}, wantKey: "user-1"},
+		{name: "with escaped glob characters", flags: Flags{Partitioner: "murmur2", FilterKey: `user\*1\?\[a\]\\`}, wantKey: `user*1?[a]\`},
+		{name: "with escaped json key", flags: Flags{Partitioner: "murmur2", FilterKey: `\{"id":1\}`}, wantKey: `{"id":1}`},
+		{name: "with comma", flags: Flags{Partitioner: "murmur2", FilterKey: "user,admin"}, wantKey: "user,admin"},
+		{name: "without key", flags: Flags{Partitioner: "murmur2"}, wantErr: "requires --filter-key"},
+		{name: "with glob pattern", flags: Flags{Partitioner: "murmur2", FilterKey: "user-*"}, wantErr: "not a glob pattern"},
+		{name: "with unescaped json key", flags: Flags{Partitioner: "murmur2", FilterKey: `{"id":1}`}, wantErr: "not a glob pattern"},
+		{name: "with invalid glob pattern", flags: Flags{Partitioner: "murmur2", FilterKey: "user-["}, wantErr: "invalid glob pattern"},
+		{name: "with key proto type", flags: Flags{Partitioner: "murmur2", FilterKey: "user-1", KeyProtoType: "Key"}, wantErr: "--key-proto-type and --partitioner"},
+		{name: "with group", flags: Flags{Partitioner: "murmur2", FilterKey: "user-1", Group: "group"}, wantErr: "--group and --partitioner"},
+		{name: "with partitions", flags: Flags{Partitioner: "murmur2", FilterKey: "user-1", Partitions: []int{1}}, wantErr: "--partitions and --partitioner"},
+		{name: "with partitioner not derived from key", flags: Flags{Partitioner: "random", FilterKey: "user-1"}, wantErr: "partitioner random does not derive the partition from the key. One of: murmur2|hash|hash-ref"},
+		{name: "with unknown partitioner", flags: Flags{Partitioner: "murmur", FilterKey: "user-1"}, wantErr: "partitioner murmur not supported. One of: murmur2|hash|hash-ref"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			key, err := partitionerKey(tt.flags)
+			if tt.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+					t.Fatalf("expected an error containing %q, got %v", tt.wantErr, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if key != tt.wantKey {
+				t.Fatalf("expected key %q, got %q", tt.wantKey, key)
+			}
+			if key != "" && !glob.MustCompile(tt.flags.FilterKey).Match(key) {
+				t.Fatalf("expected --filter-key %q to match the key %q", tt.flags.FilterKey, key)
+			}
+		})
+	}
+}
+
+func TestDeserializeRejectsSchemaKeysWithPartitioner(t *testing.T) {
+	out, _ := captureStreams(t)
+
+	msg := &sarama.ConsumerMessage{Key: []byte("user-1"), Value: []byte("value-1")}
+	filter, err := NewMessageFilter("user-1", "", nil)
+	if err != nil {
+		t.Fatalf("failed to create filter: %v", err)
+	}
+
+	// failingDeserializer stands in for a schema deserializer, which decodes the key
+	schemaKeys := MessageDeserializerChain{&failingDeserializer{}}
+	rawKeys := MessageDeserializerChain{&DefaultMessageDeserializer{}}
+	withPartitioner := Flags{FilterKey: "user-1", Partitioner: "murmur2"}
+
+	err = schemaKeys.Deserialize(msg, withPartitioner, filter)
+	if err == nil || !strings.Contains(err.Error(), "--partitioner cannot be used with keys that are serialized with a schema") {
+		t.Fatalf("expected --partitioner to be rejected for a schema key, got %v", err)
+	}
+	if isDeserializationError(err) {
+		t.Fatalf("expected an error that --ignore-errors does not skip, got %v", err)
+	}
+
+	if err = schemaKeys.Deserialize(msg, Flags{FilterKey: "user-1"}, filter); err != nil {
+		t.Fatalf("expected a schema key without --partitioner to be consumed, got %v", err)
+	}
+
+	if err = rawKeys.Deserialize(msg, withPartitioner, filter); err != nil {
+		t.Fatalf("expected a raw key with --partitioner to be consumed, got %v", err)
+	}
+
+	if printed := strings.Count(out.String(), "value-1"); printed != 2 {
+		t.Fatalf("expected the message to be printed twice, got %q", out.String())
 	}
 }

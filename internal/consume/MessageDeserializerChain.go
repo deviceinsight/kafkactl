@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/IBM/sarama"
+	"github.com/pkg/errors"
 )
 
 type MessageDeserializerChain []MessageDeserializer
@@ -28,6 +29,11 @@ func (deserializer *MessageDeserializerChain) Deserialize(consumerMsg *sarama.Co
 			key, err = d.DeserializeKey(consumerMsg)
 			if err != nil {
 				return fmt.Errorf("failed to deserialize key: %w", err)
+			}
+
+			// the producer computed the partition from the serialized key, not from the deserialized key that --filter-key is matched against
+			if _, rawKey := d.(*DefaultMessageDeserializer); !rawKey && flags.Partitioner != "" {
+				return errors.New("parameter --partitioner cannot be used with keys that are serialized with a schema")
 			}
 			break
 		}
