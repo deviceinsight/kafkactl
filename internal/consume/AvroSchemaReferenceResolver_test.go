@@ -23,7 +23,7 @@ func TestWhenNoInliningNeeded(t *testing.T) {
 	claim(t, original, original, make(map[string]any))
 }
 
-func TestOneLevelInlining(t *testing.T) {
+func TestOneLevelInliningWithNamespace(t *testing.T) {
 	referenceMap := map[string]any{
 		"demo.model.MyComplex": mustParse(`
 		{
@@ -73,6 +73,67 @@ func TestOneLevelInlining(t *testing.T) {
 					"type": "record",
 					"name": "MyComplex",
 					"namespace": "demo.model",
+					"fields": [
+						{
+							"name" : "complex1",
+							"type" : "string"
+						}
+					]
+				}
+			}
+		]
+	}
+  `
+
+	claim(t, original, expected, referenceMap)
+}
+
+func TestOneLevelInliningWithoutNamespace(t *testing.T) {
+	referenceMap := map[string]any{
+		"MyComplex": mustParse(`
+		{
+			"type": "record",
+			"name": "MyComplex",
+			"fields": [
+				{
+					"name" : "complex1",
+					"type" : "string"
+				}
+			]
+		}
+			`),
+	}
+
+	original := `
+	{
+		"type": "record",
+		"name": "RootType",
+		"fields": [
+			{
+				"name" : "field1",
+				"type" : "string"
+			},
+			{
+				"name" : "field2",
+				"type" : "MyComplex"
+			}
+		]
+	}
+	`
+	expected := `
+	{
+		"type": "record",
+		"name": "RootType",
+		"fields": [
+			{
+				"name" : "field1",
+				"type" : "string"
+			},
+			{
+				"name" : "field2",
+				"type" : {
+					"type": "record",
+					"name": "MyComplex",
 					"fields": [
 						{
 							"name" : "complex1",
@@ -259,6 +320,71 @@ func TestInliningIsDoneOnlyOnce(t *testing.T) {
 			{
 				"name" : "field2",
 				"type" : "MyComplex"
+			}
+		]
+	}
+  `
+
+	claim(t, original, expected, referenceMap)
+}
+
+func TestInliningIsDoneOnlyOnceEvenIfSecondOccuranceIsNamespaced(t *testing.T) {
+	referenceMap := map[string]any{
+		"demo.model.MyComplex": mustParse(`
+		{
+			"type": "record",
+			"name": "MyComplex",
+			"namespace": "demo.model",
+			"fields": [
+				{
+					"name" : "complex1",
+					"type" : "string"
+				}
+			]
+		}
+			`),
+	}
+
+	original := `
+	{
+		"type": "record",
+		"name": "RootType",
+		"namespace": "demo.model",
+		"fields": [
+			{
+				"name" : "field1",
+				"type" : "MyComplex"
+			},
+			{
+				"name" : "field2",
+				"type" : "demo.model.MyComplex"
+			}
+		]
+	}
+	`
+	expected := `
+	{
+		"type": "record",
+		"name": "RootType",
+		"namespace": "demo.model",
+		"fields": [
+			{
+				"name" : "field1",
+				"type" : {
+					"type": "record",
+					"name": "MyComplex",
+					"namespace": "demo.model",
+					"fields": [
+						{
+							"name" : "complex1",
+							"type" : "string"
+						}
+					]
+				}
+			},
+			{
+				"name" : "field2",
+				"type" : "demo.model.MyComplex"
 			}
 		]
 	}
