@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#153](https://github.com/deviceinsight/kafkactl/issues/153) Configure the consumer group session timeout via `consumer.sessionTimeout`
 - [#337](https://github.com/deviceinsight/kafkactl/issues/337) Support decoding/encoding Avro messages without a schema registry, via `--avro-schema-file` (`produce`/`consume`) and `--avro-schema-header` (`consume`, opt-in, e.g. `ce_dataschema` for CloudEvents-style per-message schema URIs), including CloudEvents in structured content mode with the JSON event format
 - [#365](https://github.com/deviceinsight/kafkactl/issues/365) Support OAuth authentication with Schema Registry
+- [#370](https://github.com/deviceinsight/kafkactl/issues/370) Support consuming messages with Avro Schema references
 
 ### Changed
 - Update to Go 1.27.4 and upgrade dependencies
