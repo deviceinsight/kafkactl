@@ -62,10 +62,11 @@ func applyTypeInlining(namespace string, node, parent, index any, referenceMap m
 
 		key := typeName
 		if !strings.Contains(typeName, ".") && namespace != "" {
+			// prefix with namesapce when it is simple type name
 			key = fmt.Sprintf("%s.%s", namespace, typeName)
 		}
 
-		if def, exists := referenceMap[key]; exists && !inlinedNames[typeName] {
+		if def, exists := referenceMap[key]; exists && !inlinedNames[key] {
 			inlineReferences("", def, nil, nil, referenceMap, inlinedNames)
 
 			if parentMap, ok := parent.(map[string]any); ok {
@@ -74,7 +75,8 @@ func applyTypeInlining(namespace string, node, parent, index any, referenceMap m
 				parentArray[index.(int)] = def
 			}
 
-			inlinedNames[typeName] = true
+			// use fully qualified type name as key
+			inlinedNames[key] = true
 			return
 		}
 	}
