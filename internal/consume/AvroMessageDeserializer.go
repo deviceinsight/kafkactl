@@ -154,7 +154,7 @@ func (deserializer *AvroMessageDeserializer) resolveReferences(
 
 		var parsedChild any
 		if err := json.Unmarshal([]byte(refSchema.Schema()), &parsedChild); err != nil {
-			return fmt.Errorf("failed parsing child schema %s: %w", ref.Name, err)
+			return errors.Wrap(err, fmt.Sprintf("failed parsing schema referenced by name: %s", ref.Name))
 		}
 
 		referenceMap[ref.Name] = parsedChild

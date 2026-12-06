@@ -177,6 +177,31 @@ func TestMultiLevelInlining(t *testing.T) {
 	claim(t, original, expected, referenceMap)
 }
 
+func TestInliningSelfReference(t *testing.T) {
+	referenceMap := map[string]any{}
+
+	original := `
+	{
+		"type": "record",
+		"name": "RootType",
+		"namespace": "demo.model",
+		"fields": [
+			{
+				"name" : "field1",
+				"type" : "string"
+			},
+			{
+				"name" : "field2",
+				"type" : ["null", "RootType"]
+			}
+		]
+	}
+	`
+	expected := original
+
+	claim(t, original, expected, referenceMap)
+}
+
 func TestInliningIsDoneOnlyOnce(t *testing.T) {
 	referenceMap := map[string]any{
 		"demo.model.MyComplex": mustParse(`
