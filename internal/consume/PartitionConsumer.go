@@ -24,6 +24,10 @@ type PartitionConsumer struct {
 	partitionConsumers *errgroup.Group
 }
 
+func (flags Flags) stopAtEnd() bool {
+	return flags.Exit || flags.Tail > 0 || flags.LatestByKey
+}
+
 func CreatePartitionConsumer(client *sarama.Client, topic string, partitions []int) (*PartitionConsumer, error) {
 
 	consumer, err := sarama.NewConsumerFromClient(*client)
@@ -73,7 +77,7 @@ func (c *PartitionConsumer) Start(ctx context.Context, flags Flags, messages cha
 				return errors.Errorf("Failed to start consumer for partition %d: %s", partitionID, err)
 			}
 
-			if lastOffset == -1 && (flags.Exit || flags.Tail > 0 || flags.ToTimestamp != "") {
+			if lastOffset == -1 && (flags.stopAtEnd() || flags.ToTimestamp != "") {
 				output.Debugf("Skipping empty partition %d", partitionID)
 				pc.AsyncClose()
 				return nil
@@ -95,7 +99,10 @@ func (c *PartitionConsumer) Start(ctx context.Context, flags Flags, messages cha
 					select {
 					case message := <-messageChannel:
 						if message != nil {
-							messages <- message
+							// Compaction can leave a gap at the end of the snapshot.
+							if !flags.LatestByKey || message.Offset <= lastOffset {
+								messages <- message
+							}
 							if lastOffset >= 0 && message.Offset >= lastOffset {
 								output.Debugf("stop consuming partition %d limit offset reached: %d", partitionID, lastOffset)
 								pc.AsyncClose()
@@ -108,7 +115,7 @@ func (c *PartitionConsumer) Start(ctx context.Context, flags Flags, messages cha
 							return errors.Errorf("error consuming partition %d: %s", partitionID, consumerError.Err)
 						}
 					case <-time.After(5 * time.Second):
-						if flags.Exit || flags.Tail > 0 {
+						if flags.stopAtEnd() {
 							output.Warnf("timed-out while waiting for messages (https://github.com/deviceinsight/kafkactl/issues/67)")
 							pc.AsyncClose()
 							break messageChannelRead
@@ -154,6 +161,10 @@ func getOffsetBounds(client *sarama.Client, topic string, flags Flags, currentPa
 	if endOffset, err = getEndOffset(client, topic, flags, currentPartition); err != nil {
 		return ErrOffset, ErrOffset, err
 	}
+	if flags.LatestByKey && startOffset == sarama.OffsetNewest {
+		// A snapshot starting at the current end has no records to read.
+		return startOffset, sarama.OffsetNewest, nil
+	}
 	output.Debugf("raw offsets: start=%d end=%d (before adjustment) on partition %d", startOffset, endOffset, currentPartition)
 
 	// If BOTH startOffset and endOffset are -1 when using timestamps, it means both timestamps
@@ -177,7 +188,7 @@ func getOffsetBounds(client *sarama.Client, topic string, flags Flags, currentPa
 		endOffset = endOffset - 1
 		output.Debugf("adjusted endOffset to %d on partition %d", endOffset, currentPartition)
 	}
-	if flags.Tail > 0 && startOffset == sarama.OffsetNewest {
+	if !flags.LatestByKey && flags.Tail > 0 && startOffset == sarama.OffsetNewest {
 		// When --tail is used compute startOffset so that it minimizes the number of messages consumed
 		var oldestOffset int64
 		if oldestOffset, err = (*client).GetOffset(topic, currentPartition, sarama.OffsetOldest); err != nil {
@@ -217,6 +228,10 @@ func getStartOffset(client *sarama.Client, topic string, flags Flags, currentPar
 	} else if len(flags.Offsets) > 0 {
 		return util.ExtractOffsetForPartition(flags.Offsets, currentPartition)
 	}
+	if flags.LatestByKey && flags.Tail > 0 {
+		// The last raw records may all be updates or tombstones.
+		return (*client).GetOffset(topic, currentPartition, sarama.OffsetOldest)
+	}
 	return sarama.OffsetNewest, nil
 }
 
@@ -227,7 +242,7 @@ func getEndOffset(client *sarama.Client, topic string, flags Flags, currentParti
 	}
 	if toUnixMillis > -1 {
 		return (*client).GetOffset(topic, currentPartition, toUnixMillis)
-	} else if flags.Exit || flags.Tail > 0 {
+	} else if flags.stopAtEnd() {
 		var newestOffset int64
 		var err error
 		if newestOffset, err = (*client).GetOffset(topic, currentPartition, sarama.OffsetNewest); err != nil {

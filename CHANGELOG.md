@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- [#179](https://github.com/deviceinsight/kafkactl/issues/179) Add `consume --latest-by-key` to print the latest record per key in each partition and omit keys whose latest record is a tombstone.
+
 ## 5.22.0 - 2026-12-02
 
 ### Fixed

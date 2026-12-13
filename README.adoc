@@ -702,6 +702,22 @@ If one is only interested in the last `n` messages this can be achieved by `--ta
 kafkactl consume my-topic --tail=5
 ----
 
+Use `--latest-by-key` to print the record with the highest offset for each key within each partition.
+If that record is a tombstone (a null value), the key is omitted. Records without a key are always kept.
+
+[,bash]
+----
+kafkactl consume compacted-test --from-beginning --latest-by-key --print-keys -o yaml
+----
+
+The consumer reads the selected range forward to the current end or `--to-timestamp`, prints the snapshot in partition and offset order, then exits.
+It holds one record per partition and key, plus every record without a key, in memory until the read finishes.
+
+With `--latest-by-key`, `--tail` counts surviving records.
+If the start is left at its default (newest), adding `--tail` reads from the oldest retained offset through the current end.
+An explicit start set by `--from-beginning`, `--offset` or `--from-timestamp` is preserved.
+`--max-messages` limits the result to the first N surviving records after any tail selection.
+
 The consumer can be stopped when the latest offset is reached using `--exit` parameter e.g.:
 
 [,bash]
