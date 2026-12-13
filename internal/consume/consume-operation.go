@@ -38,6 +38,7 @@ type Flags struct {
 	FromTimestamp       string
 	ToTimestamp         string
 	Tail                int
+	LatestByKey         bool
 	Exit                bool
 	MaxMessages         int64
 	EncodeValue         string
@@ -122,6 +123,10 @@ func (operation *Operation) Consume(topic string, flags Flags) error {
 
 		if flags.Tail > 0 {
 			return errors.New("parameters --group and --tail cannot be used together")
+		}
+
+		if flags.LatestByKey {
+			return errors.New("parameters --group and --latest-by-key cannot be used together")
 		}
 
 		if len(flags.Partitions) > 0 {
@@ -271,7 +276,23 @@ func deserializeMessages(ctx context.Context, flags Flags, messages <-chan *sara
 ) *errgroup.Group {
 	errorGroup, _ := errgroup.WithContext(ctx)
 
-	if flags.Tail > 0 {
+	if flags.LatestByKey {
+		errorGroup.Go(func() error {
+			snapshot := latestByKey(messages)
+			if flags.Tail > 0 && flags.Tail < len(snapshot) {
+				snapshot = snapshot[len(snapshot)-flags.Tail:]
+			}
+			if flags.MaxMessages > 0 && flags.MaxMessages < int64(len(snapshot)) {
+				snapshot = snapshot[:flags.MaxMessages]
+			}
+			for _, msg := range snapshot {
+				if err := deserializers.Deserialize(msg, flags, filter); err != nil && !ignoreDeserializationError(flags, msg, err) {
+					return err
+				}
+			}
+			return nil
+		})
+	} else if flags.Tail > 0 {
 		errorGroup.Go(func() error {
 			sortedMessages := make([]*sarama.ConsumerMessage, 0)
 
@@ -324,6 +345,37 @@ func deserializeMessages(ctx context.Context, flags Flags, messages <-chan *sara
 	}
 
 	return errorGroup
+}
+
+func latestByKey(messages <-chan *sarama.ConsumerMessage) []*sarama.ConsumerMessage {
+	type partitionKey struct {
+		partition int32
+		key       string
+	}
+	latest := make(map[partitionKey]*sarama.ConsumerMessage)
+	var snapshot []*sarama.ConsumerMessage
+	for msg := range messages {
+		if msg.Key == nil {
+			snapshot = append(snapshot, msg)
+			continue
+		}
+		key := partitionKey{msg.Partition, string(msg.Key)}
+		if prev := latest[key]; prev == nil || msg.Offset > prev.Offset {
+			latest[key] = msg
+		}
+	}
+	for _, msg := range latest {
+		if msg.Value != nil {
+			snapshot = append(snapshot, msg)
+		}
+	}
+	sort.Slice(snapshot, func(i, j int) bool {
+		if snapshot[i].Partition != snapshot[j].Partition {
+			return snapshot[i].Partition < snapshot[j].Partition
+		}
+		return snapshot[i].Offset < snapshot[j].Offset
+	})
+	return snapshot
 }
 
 func ignoreDeserializationError(flags Flags, msg *sarama.ConsumerMessage, err error) bool {

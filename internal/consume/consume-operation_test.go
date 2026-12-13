@@ -46,17 +46,26 @@ func captureStreams(t *testing.T) (out, errOut *bytes.Buffer) {
 
 func drain(t *testing.T, flags Flags, values ...string) (out, errOut *bytes.Buffer, err error) {
 	t.Helper()
+	records := make([]*sarama.ConsumerMessage, len(values))
+	for i, v := range values {
+		records[i] = &sarama.ConsumerMessage{Offset: int64(i), Value: []byte(v)}
+	}
+	return drainMessages(t, flags, records...)
+}
+
+func drainMessages(t *testing.T, flags Flags, records ...*sarama.ConsumerMessage) (out, errOut *bytes.Buffer, err error) {
+	t.Helper()
 
 	out, errOut = captureStreams(t)
 
-	filter, ferr := NewMessageFilter("", "", nil)
+	filter, ferr := NewMessageFilter(flags.FilterKey, flags.FilterValue, flags.FilterHeader)
 	if ferr != nil {
 		t.Fatalf("failed to create filter: %v", ferr)
 	}
 
-	messages := make(chan *sarama.ConsumerMessage, len(values))
-	for i, v := range values {
-		messages <- &sarama.ConsumerMessage{Partition: 0, Offset: int64(i), Value: []byte(v)}
+	messages := make(chan *sarama.ConsumerMessage, len(records))
+	for _, msg := range records {
+		messages <- msg
 	}
 	close(messages)
 
@@ -65,6 +74,84 @@ func drain(t *testing.T, flags Flags, values ...string) (out, errOut *bytes.Buff
 
 	group := deserializeMessages(context.Background(), flags, messages, stopConsumers, chain, filter)
 	return out, errOut, group.Wait()
+}
+
+func TestDeserializeMessages_LatestByKey(t *testing.T) {
+	flags := Flags{LatestByKey: true, PrintKeys: true, Separator: "#"}
+	records := []*sarama.ConsumerMessage{
+		{Offset: 0, Key: []byte("key-1"), Value: []byte("value-1")},
+		{Offset: 1, Key: []byte("key-2"), Value: []byte("value-start")},
+		{Offset: 2, Key: []byte("key-2"), Value: []byte("value-update")},
+		{Offset: 3, Key: []byte("key-3"), Value: []byte("value-start")},
+		{Offset: 4, Key: []byte("key-3"), Value: nil},
+		{Offset: 5, Value: []byte("orphan")},
+	}
+
+	check := func(t *testing.T, flags Flags, want string, input ...*sarama.ConsumerMessage) {
+		t.Helper()
+		out, warnings, err := drainMessages(t, flags, input...)
+		if err != nil || warnings.Len() != 0 || out.String() != want {
+			t.Fatalf("got %q, warnings %q, error %v, want %q", out, warnings, err, want)
+		}
+	}
+
+	t.Run("updates and tombstones", func(t *testing.T) {
+		check(t, flags, "key-1#value-1\nkey-2#value-update\n#orphan\n", records...)
+	})
+
+	t.Run("filters cannot bring back older values", func(t *testing.T) {
+		filtered := flags
+		filtered.FilterValue = "value-st*"
+		check(t, filtered, "", records...)
+	})
+
+	t.Run("partition and offset order", func(t *testing.T) {
+		input := append([]*sarama.ConsumerMessage{
+			{Partition: 1, Offset: 1, Key: []byte("b"), Value: []byte("last")},
+			{Partition: 1, Offset: 0, Key: []byte("a"), Value: []byte("first")},
+			{Partition: 1, Offset: 2, Key: []byte("key-1"), Value: nil},
+		}, records...)
+		tail := flags
+		tail.Tail = 2
+		check(t, tail, "a#first\nb#last\n", input...)
+		tail.MaxMessages = 1
+		check(t, tail, "a#first\n", input...)
+
+		limit := flags
+		limit.MaxMessages = 1
+		check(t, limit, "key-1#value-1\n", input...)
+	})
+
+	t.Run("empty and nil keys and values", func(t *testing.T) {
+		check(t, flags, "#one\n#two\n#latest\nempty#\n#null\n",
+			&sarama.ConsumerMessage{Offset: 0, Value: []byte("one")},
+			&sarama.ConsumerMessage{Offset: 1, Key: []byte{}, Value: []byte("old")},
+			&sarama.ConsumerMessage{Offset: 2, Value: []byte("two")},
+			&sarama.ConsumerMessage{Offset: 3, Key: []byte{}, Value: []byte("latest")},
+			&sarama.ConsumerMessage{Offset: 4, Key: []byte("empty"), Value: []byte{}},
+			&sarama.ConsumerMessage{Offset: 5})
+	})
+
+	t.Run("only winners are decoded", func(t *testing.T) {
+		input := []*sarama.ConsumerMessage{
+			{Offset: 1, Key: []byte("a"), Value: []byte("good")},
+			{Offset: 0, Key: []byte("a"), Value: []byte("bad")},
+			{Offset: 2, Key: []byte("b"), Value: []byte("bad")},
+			{Offset: 3, Key: []byte("b"), Value: nil},
+		}
+		ignore := flags
+		ignore.IgnoreErrors = true
+		check(t, ignore, "a#good\n", input...)
+
+		input = append(input, &sarama.ConsumerMessage{Offset: 4, Key: []byte("c"), Value: []byte("bad")})
+		if _, _, err := drainMessages(t, flags, input...); !isDeserializationError(err) {
+			t.Fatalf("expected a deserialization error, got %v", err)
+		}
+		out, warnings, err := drainMessages(t, ignore, input...)
+		if err != nil || out.String() != "a#good\n" || !strings.Contains(warnings.String(), "skipping message on partition 0 at offset 4") {
+			t.Fatalf("got %q, warnings %q, error %v", out, warnings, err)
+		}
+	})
 }
 
 func TestDeserializeMessages_IgnoreErrorsSkipsBadMessage(t *testing.T) {

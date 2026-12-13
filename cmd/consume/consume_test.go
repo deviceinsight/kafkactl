@@ -98,6 +98,76 @@ func TestConsumeTailIntegration(t *testing.T) {
 	testutil.AssertEquals(t, "test-key-2#test-value-2b", messages[2])
 }
 
+func TestConsumeLatestByKeyIntegration(t *testing.T) {
+	testutil.StartIntegrationTest(t)
+	testutil.SwitchContext("no-schema-reg")
+
+	topicName := testutil.CreateTopic(t, "consume-latest-by-key", "--partitions", "1")
+	testutil.ProduceMessage(t, topicName, "key-1", "value-1", 0, 0)
+	testutil.ProduceMessage(t, topicName, "key-2", "value-start", 0, 1)
+	testutil.ProduceMessage(t, topicName, "key-2", "value-update", 0, 2)
+	testutil.ProduceMessage(t, topicName, "key-3", "value-start", 0, 3)
+	kafkaCtl := testutil.CreateKafkaCtlCommand()
+	if _, err := kafkaCtl.Execute("produce", topicName, "--key", "key-3", "--null-value"); err != nil {
+		t.Fatal(err)
+	}
+
+	consume := func(args ...string) (string, string, error) {
+		cmd := testutil.CreateKafkaCtlCommand()
+		_, err := cmd.Execute(append([]string{"consume", topicName, "--latest-by-key", "--print-keys"}, args...)...)
+		return cmd.GetStdOut(), cmd.GetStdErr(), err
+	}
+	out, _, err := consume("--from-beginning", "--exit", "-o", "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testutil.AssertEquals(t, `---
+partition: 0
+offset: 0
+key: key-1
+value: value-1
+
+---
+partition: 0
+offset: 2
+key: key-2
+value: value-update`, out)
+
+	out, _, err = consume("--tail=1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testutil.AssertEquals(t, "key-2#value-update", out)
+
+	out, _, err = consume("--tail=2", "--offset=0=2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	testutil.AssertEquals(t, "key-2#value-update", out)
+
+	_, _, err = consume("--group", "g")
+	testutil.AssertErrorContains(t, "parameters --group and --latest-by-key cannot be used together", err)
+
+	// Replace key-1 with a valid TopicMessage (num = 1). Only key-2 now has an invalid winner.
+	kafkaCtl = testutil.CreateKafkaCtlCommand()
+	if _, err := kafkaCtl.Execute("produce", topicName, "--key", "key-1", "--value", "1001", "--value-encoding", "hex"); err != nil {
+		t.Fatal(err)
+	}
+	protoPath := filepath.Join(testutil.RootDir, "internal", "testutil", "testdata")
+	args := []string{"--from-beginning", "--proto-import-path", protoPath, "--proto-file", "msg.proto", "--value-proto-type", "TopicMessage"}
+	_, _, err = consume(args...)
+	testutil.AssertErrorContains(t, "cannot parse invalid wire-format data", err)
+
+	out, warnings, err := consume(append(args, "--ignore-errors")...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	testutil.AssertEquals(t, `key-1#{"num":"1"}`, out)
+	if strings.Count(warnings, "skipping message") != 1 || !strings.Contains(warnings, "skipping message on partition 0 at offset 2") {
+		t.Fatalf("expected a warning only for the invalid winner, got %q", warnings)
+	}
+}
+
 func TestConsumeFromTimestampIntegration(t *testing.T) {
 	testutil.StartIntegrationTest(t)
 
