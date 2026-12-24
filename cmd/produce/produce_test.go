@@ -9,10 +9,12 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -44,6 +46,46 @@ func TestProduceWithKeyAndValueIntegration(t *testing.T) {
 	}
 
 	testutil.AssertEquals(t, "test-key#test-value", kafkaCtl.GetStdOut())
+}
+
+func TestProduceFromFileStopsOnInterruptIntegration(t *testing.T) {
+	testutil.StartIntegrationTestWithContext(t, "no-schema-reg")
+
+	topicName := testutil.CreateTopic(t, "produce-topic")
+
+	inputFile := filepath.Join(t.TempDir(), "messages.txt")
+	if err := os.WriteFile(inputFile, []byte(strings.Repeat("value\n", 20)), 0o600); err != nil {
+		t.Fatalf("failed to write input file: %v", err)
+	}
+
+	// keeps the test process alive when the command is not ready for the signal yet
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt)
+	defer signal.Stop(signals)
+
+	process, err := os.FindProcess(os.Getpid())
+	if err != nil {
+		t.Fatalf("failed to find process: %v", err)
+	}
+
+	kafkaCtl := testutil.CreateKafkaCtlCommand()
+	result := make(chan error, 1)
+	go func() {
+		_, err := kafkaCtl.Execute("produce", topicName, "--file", inputFile, "--rate", "2")
+		result <- err
+	}()
+
+	for {
+		select {
+		case err := <-result:
+			testutil.AssertErrorContains(t, "interrupted before all messages were produced", err)
+			return
+		case <-time.After(time.Second):
+			if err := process.Signal(os.Interrupt); err != nil {
+				t.Fatalf("failed to send signal: %v", err)
+			}
+		}
+	}
 }
 
 func TestProduceMessageWithHeadersIntegration(t *testing.T) {

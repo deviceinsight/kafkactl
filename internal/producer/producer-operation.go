@@ -2,6 +2,7 @@ package producer
 
 import (
 	"bufio"
+	"context"
 	"io"
 	"os"
 	"os/signal"
@@ -174,14 +175,8 @@ func (operation *Operation) Produce(topic string, flags Flags) error {
 		}
 	} else if flags.File != "" || stdinAvailable() {
 
-		cancel := make(chan struct{})
-
-		go func() {
-			signals := make(chan os.Signal, 1)
-			signal.Notify(signals, syscall.SIGTERM, os.Interrupt)
-			<-signals
-			close(cancel)
-		}()
+		ctx, stop := createSignalContext()
+		defer stop()
 
 		messageCount := 0
 
@@ -222,17 +217,20 @@ func (operation *Operation) Produce(topic string, flags Flags) error {
 			scanner.Split(splitAt(util.ConvertControlChars(flags.LineSeparator)))
 		}
 
-		for scanner.Scan() {
+		lines := readLines(ctx, scanner)
+
+		for {
+			var line string
+			var ok bool
 
 			select {
-			case <-cancel:
-				break
-			default:
+			case <-ctx.Done():
+				return failWithMessageCount(messageCount, "interrupted before all messages were produced")
+			case line, ok = <-lines:
 			}
 
-			line, err := scanner.Text(), scanner.Err()
-			if err != nil {
-				return failWithMessageCount(messageCount, "Failed to read data from the standard input: %v", err)
+			if !ok {
+				break
 			}
 
 			if strings.TrimSpace(line) == "" {
@@ -341,6 +339,32 @@ func parsePartitioner(partitioner string, flags Flags) (sarama.PartitionerConstr
 	default:
 		return nil, errors.Errorf("partitioner %s not supported", flags.Partitioner)
 	}
+}
+
+// createSignalContext returns a context that is cancelled by the first signal. A second signal ends the process immediately.
+func createSignalContext() (context.Context, context.CancelFunc) {
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	context.AfterFunc(ctx, stop)
+	return ctx, stop
+}
+
+// readLines reads in the background, so that waiting for input does not block the handling of signals.
+// The returned channel is closed at the end of the input, but not when the context is cancelled.
+func readLines(ctx context.Context, scanner *bufio.Scanner) <-chan string {
+	lines := make(chan string)
+
+	go func() {
+		for scanner.Scan() {
+			select {
+			case lines <- scanner.Text():
+			case <-ctx.Done():
+				return
+			}
+		}
+		close(lines)
+	}()
+
+	return lines
 }
 
 func failWithMessageCount(messageCount int, errorMessage string, args ...interface{}) error {

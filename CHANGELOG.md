@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `produce` stops on Ctrl+C and SIGTERM when it reads messages from a file or stdin, instead of producing all remaining messages
+
 ## 5.22.0 - 2026-12-02
 
 ### Fixed
