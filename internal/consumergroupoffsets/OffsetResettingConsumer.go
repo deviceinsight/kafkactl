@@ -143,22 +143,28 @@ func getPartitionOffsets(client *sarama.Client, topic string, partition int32, f
 	var err error
 	offsets := partitionOffsets{Partition: partition}
 
-	if flags.ToDatetime != "" {
-		milliTime, err := consume.ConvertToEpocUnixMillis(flags.ToDatetime)
-		if err != nil {
-			return offsets, err
-		}
-		if offsets.TargetOffset, err = (*client).GetOffset(topic, partition, milliTime); err == nil {
-			return offsets, nil
-		}
-	}
-
 	if offsets.OldestOffset, err = (*client).GetOffset(topic, partition, sarama.OffsetOldest); err != nil {
 		return offsets, errors.Errorf("failed to get offset for topic %s Partition %d: %v", topic, partition, err)
 	}
 
 	if offsets.NewestOffset, err = (*client).GetOffset(topic, partition, sarama.OffsetNewest); err != nil {
 		return offsets, errors.Errorf("failed to get offset for topic %s Partition %d: %v", topic, partition, err)
+	}
+
+	if flags.ToDatetime != "" {
+		milliTime, err := consume.ConvertToEpocUnixMillis(flags.ToDatetime)
+		if err != nil {
+			return offsets, err
+		}
+		if offsets.TargetOffset, err = (*client).GetOffset(topic, partition, milliTime); err != nil {
+			return offsets, errors.Errorf("failed to get offset for topic %s Partition %d: %v", topic, partition, err)
+		}
+		// -1 means there is no message at or after the timestamp. NewestOffset was read before
+		// this lookup, so using it cannot skip a message that arrives in between.
+		if offsets.TargetOffset == -1 {
+			offsets.TargetOffset = offsets.NewestOffset
+		}
+		return offsets, nil
 	}
 
 	if flags.Offset > -1 {
