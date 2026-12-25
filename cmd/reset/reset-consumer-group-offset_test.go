@@ -56,6 +56,7 @@ func TestResetCGOForSingleTopicIntegration(t *testing.T) {
 
 type resetPartitionOffset struct {
 	Partition     int32
+	NewestOffset  int64 `json:"newestOffset"`
 	CurrentOffset int64 `json:"currentOffset"`
 	TargetOffset  int64 `json:"targetOffset"`
 }
@@ -241,6 +242,35 @@ func TestResetCGOToDatetimeIntegration(t *testing.T) {
 
 	messages := strings.Split(strings.TrimSpace(kafkaCtl.GetStdOut()), "\n")
 	testutil.AssertArraysEquals(t, []string{"c", "d", "e", "f"}, messages)
+}
+
+func TestResetCGOToDatetimeAfterLastMessageIntegration(t *testing.T) {
+
+	testutil.StartIntegrationTest(t)
+
+	topicName := testutil.CreateTopic(t, "reset-cgo-datetime-end")
+
+	group := testutil.CreateConsumerGroup(t, "reset-cgo-datetime-end", topicName)
+
+	testutil.ProduceMessage(t, topicName, "test-key", "a", 0, 0)
+	testutil.ProduceMessage(t, topicName, "test-key", "b", 0, 1)
+
+	afterLastMessage := time.Now().Add(time.Hour).UTC().Format("2006-01-02T15:04:05.000Z")
+
+	kafkaCtl := testutil.CreateKafkaCtlCommand()
+
+	if _, err := kafkaCtl.Execute("reset", "offset", group, "--topic", topicName, "--to-datetime", afterLastMessage,
+		"--execute", "-o", "json"); err != nil {
+		t.Fatalf("failed to execute command: %v", err)
+	}
+
+	results := parseResetPartitionOffsets(t, kafkaCtl.GetStdOut())
+
+	testutil.AssertIntEquals(t, 1, len(results))
+	testutil.AssertIntEquals(t, 2, int(results[0].TargetOffset))
+	testutil.AssertIntEquals(t, 2, int(results[0].NewestOffset))
+
+	testutil.VerifyConsumerGroupOffset(t, group, topicName, 2)
 }
 
 func TestResetCGOAutoCompletionIntegration(t *testing.T) {

@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `reset consumer-group-offset --to-datetime` uses the newest offset for partitions without a message at or after the given time, instead of committing offset `-1`
+- `reset consumer-group-offset --to-datetime` reports a failed lookup by time, instead of falling back to `--oldest`, `--newest` or `--offset`
+
 ## 5.22.0 - 2026-12-02
 
 ### Fixed
