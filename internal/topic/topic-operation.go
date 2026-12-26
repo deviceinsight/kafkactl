@@ -22,6 +22,7 @@ import (
 type Topic struct {
 	Name              string
 	ReplicationFactor int               `json:"replicationFactor" yaml:"replicationFactor"`
+	Size              *int64            `json:"size,omitempty" yaml:"size,omitempty"`
 	Partitions        []Partition       `json:",omitempty" yaml:",omitempty"`
 	Configs           []internal.Config `json:",omitempty" yaml:",omitempty"`
 }
@@ -30,6 +31,7 @@ type Partition struct {
 	ID           int32
 	OldestOffset int64   `json:"oldestOffset" yaml:"oldestOffset"`
 	NewestOffset int64   `json:"newestOffset" yaml:"newestOffset"`
+	Size         *int64  `json:"size,omitempty" yaml:"size,omitempty"`
 	Leader       string  `json:",omitempty" yaml:",omitempty"`
 	Replicas     []int32 `json:",omitempty" yaml:",omitempty,flow"`
 	ISRs         []int32 `json:"inSyncReplicas,omitempty" yaml:"inSyncReplicas,omitempty,flow"`
@@ -41,6 +43,7 @@ type requestedTopicFields struct {
 	partitionLeader   bool
 	partitionReplicas bool
 	partitionISRs     bool
+	partitionSize     bool
 	config            PrintConfigsParam
 }
 
@@ -51,6 +54,7 @@ var allFields = requestedTopicFields{
 
 type GetTopicsFlags struct {
 	OutputFormat string
+	Size         bool
 }
 
 type CreateTopicFlags struct {
@@ -85,6 +89,7 @@ type DescribeTopicFlags struct {
 	AllConfigs          bool
 	SkipEmptyPartitions bool
 	OutputFormat        string
+	Size                bool
 }
 
 type Operation struct {
@@ -232,9 +237,16 @@ func (operation *Operation) DescribeTopic(topic string, flags DescribeTopicFlags
 	} else {
 		fields.config = NonDefaultConfigs
 	}
+	fields.partitionSize = flags.Size
 
 	if t, err = readTopic(&client, &admin, topic, fields); err != nil {
 		return errors.Wrap(err, "failed to read topic")
+	}
+
+	if flags.Size {
+		if err := readTopicSizes(&client, &admin, &t); err != nil {
+			return errors.Wrap(err, "failed to read topic sizes")
+		}
 	}
 
 	return operation.printTopic(t, flags)
@@ -283,8 +295,12 @@ func (operation *Operation) printTopic(topic Topic, flags DescribeTopicFlags) er
 	partitionTableWriter := output.CreateTableWriter()
 
 	if flags.OutputFormat == "" || flags.OutputFormat == "wide" {
-		if err := partitionTableWriter.WriteHeader("PARTITION", "OLDEST_OFFSET", "NEWEST_OFFSET", "EMPTY",
-			"LEADER", "REPLICAS", "IN_SYNC_REPLICAS"); err != nil {
+		headers := []string{"PARTITION", "OLDEST_OFFSET", "NEWEST_OFFSET", "EMPTY",
+			"LEADER", "REPLICAS", "IN_SYNC_REPLICAS"}
+		if flags.Size {
+			headers = append(headers, "SIZE")
+		}
+		if err := partitionTableWriter.WriteHeader(headers...); err != nil {
 			return err
 		}
 	} else if flags.OutputFormat != "json" && flags.OutputFormat != "yaml" {
@@ -298,8 +314,12 @@ func (operation *Operation) printTopic(topic Topic, flags DescribeTopicFlags) er
 		for _, p := range topic.Partitions {
 			replicas := strings.Trim(strings.Join(strings.Fields(fmt.Sprint(p.Replicas)), ","), "[]")
 			inSyncReplicas := strings.Trim(strings.Join(strings.Fields(fmt.Sprint(p.ISRs)), ","), "[]")
-			if err := partitionTableWriter.Write(strconv.Itoa(int(p.ID)), strconv.Itoa(int(p.OldestOffset)),
-				strconv.Itoa(int(p.NewestOffset)), strconv.FormatBool((p.NewestOffset-p.OldestOffset) <= 0), p.Leader, replicas, inSyncReplicas); err != nil {
+			row := []string{strconv.Itoa(int(p.ID)), strconv.Itoa(int(p.OldestOffset)),
+				strconv.Itoa(int(p.NewestOffset)), strconv.FormatBool((p.NewestOffset - p.OldestOffset) <= 0), p.Leader, replicas, inSyncReplicas}
+			if flags.Size {
+				row = append(row, formatBytes(p.Size))
+			}
+			if err := partitionTableWriter.Write(row...); err != nil {
 				return err
 			}
 		}
@@ -772,19 +792,28 @@ func (operation *Operation) GetTopics(flags GetTopicsFlags) error {
 
 	switch flags.OutputFormat {
 	case "":
-		requestedFields = requestedTopicFields{partitionID: true, partitionReplicas: true}
-		if err := tableWriter.WriteHeader("TOPIC", "PARTITIONS", "REPLICATION FACTOR"); err != nil {
+		requestedFields = requestedTopicFields{partitionID: true, partitionReplicas: true, partitionSize: flags.Size}
+		headers := []string{"TOPIC", "PARTITIONS", "REPLICATION FACTOR"}
+		if flags.Size {
+			headers = append(headers, "SIZE")
+		}
+		if err := tableWriter.WriteHeader(headers...); err != nil {
 			return err
 		}
 	case "compact":
 		tableWriter.Initialize()
 	case "wide":
-		requestedFields = requestedTopicFields{partitionID: true, partitionReplicas: true, config: NonDefaultConfigs}
-		if err := tableWriter.WriteHeader("TOPIC", "PARTITIONS", "REPLICATION FACTOR", "CONFIGS"); err != nil {
+		requestedFields = requestedTopicFields{partitionID: true, partitionReplicas: true, partitionSize: flags.Size, config: NonDefaultConfigs}
+		headers := []string{"TOPIC", "PARTITIONS", "REPLICATION FACTOR", "CONFIGS"}
+		if flags.Size {
+			headers = append(headers, "SIZE")
+		}
+		if err := tableWriter.WriteHeader(headers...); err != nil {
 			return err
 		}
 	case "json", "yaml":
 		requestedFields = allFields
+		requestedFields.partitionSize = flags.Size
 	default:
 		return errors.Errorf("unknown outputFormat: %s", flags.OutputFormat)
 	}
@@ -817,12 +846,26 @@ func (operation *Operation) GetTopics(flags GetTopicsFlags) error {
 		return topicList[i].Name < topicList[j].Name
 	})
 
+	if flags.Size {
+		topicPtrs := make([]*Topic, len(topicList))
+		for i := range topicList {
+			topicPtrs[i] = &topicList[i]
+		}
+		if err := readTopicSizes(&client, &admin, topicPtrs...); err != nil {
+			return errors.Wrap(err, "failed to read topic sizes")
+		}
+	}
+
 	switch flags.OutputFormat {
 	case "json", "yaml":
 		return output.PrintObject(topicList, flags.OutputFormat)
 	case "wide":
 		for _, t := range topicList {
-			if err := tableWriter.Write(t.Name, strconv.Itoa(len(t.Partitions)), strconv.Itoa(t.ReplicationFactor), getConfigString(t.Configs)); err != nil {
+			row := []string{t.Name, strconv.Itoa(len(t.Partitions)), strconv.Itoa(t.ReplicationFactor), getConfigString(t.Configs)}
+			if flags.Size {
+				row = append(row, formatBytes(t.Size))
+			}
+			if err := tableWriter.Write(row...); err != nil {
 				return err
 			}
 		}
@@ -834,7 +877,11 @@ func (operation *Operation) GetTopics(flags GetTopicsFlags) error {
 		}
 	default:
 		for _, t := range topicList {
-			if err := tableWriter.Write(t.Name, strconv.Itoa(len(t.Partitions)), strconv.Itoa(t.ReplicationFactor)); err != nil {
+			row := []string{t.Name, strconv.Itoa(len(t.Partitions)), strconv.Itoa(t.ReplicationFactor)}
+			if flags.Size {
+				row = append(row, formatBytes(t.Size))
+			}
+			if err := tableWriter.Write(row...); err != nil {
 				return err
 			}
 		}
@@ -1005,4 +1052,73 @@ func FromYaml(yamlString string) (Topic, error) {
 	var t Topic
 	err := yaml.Unmarshal([]byte(yamlString), &t)
 	return t, err
+}
+
+// readTopicSizes queries DescribeLogDirs across all brokers and populates partition and topic sizes in bytes.
+func readTopicSizes(client *sarama.Client, admin *sarama.ClusterAdmin, topics ...*Topic) error {
+	if len(topics) == 0 {
+		return nil
+	}
+
+	brokers := (*client).Brokers()
+	brokerIDs := make([]int32, 0, len(brokers))
+	for _, b := range brokers {
+		brokerIDs = append(brokerIDs, b.ID())
+	}
+
+	logDirs, err := (*admin).DescribeLogDirs(brokerIDs)
+	if err != nil {
+		return err
+	}
+
+	sizes := make(map[string]map[int32]int64)
+	for _, dirs := range logDirs {
+		for _, dir := range dirs {
+			if dir.ErrorCode != sarama.ErrNoError {
+				continue
+			}
+			for _, t := range dir.Topics {
+				partSizes, ok := sizes[t.Topic]
+				if !ok {
+					partSizes = make(map[int32]int64)
+					sizes[t.Topic] = partSizes
+				}
+				for _, p := range t.Partitions {
+					if existing, exists := partSizes[p.PartitionID]; !exists || p.Size > existing {
+						partSizes[p.PartitionID] = p.Size
+					}
+				}
+			}
+		}
+	}
+
+	for _, t := range topics {
+		partSizes := sizes[t.Name]
+		var total int64
+		for i := range t.Partitions {
+			pSize := partSizes[t.Partitions[i].ID]
+			t.Partitions[i].Size = &pSize
+			total += pSize
+		}
+		t.Size = &total
+	}
+
+	return nil
+}
+
+func formatBytes(size *int64) string {
+	if size == nil {
+		return "-"
+	}
+	bytes := *size
+	const unit = 1024
+	if bytes < unit {
+		return fmt.Sprintf("%d B", bytes)
+	}
+	div, exp := int64(unit), 0
+	for n := bytes / unit; n >= unit; n /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", float64(bytes)/float64(div), "KMGTPE"[exp])
 }

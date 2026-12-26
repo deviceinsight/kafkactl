@@ -23,6 +23,7 @@ func newGetTopicsCmd() *cobra.Command {
 	}
 
 	cmdGetTopics.Flags().StringVarP(&flags.OutputFormat, "output", "o", flags.OutputFormat, "output format. One of: json|yaml|wide|compact")
+	cmdGetTopics.Flags().BoolVar(&flags.Size, "size", false, "show topic sizes")
 
 	return cmdGetTopics
 }
